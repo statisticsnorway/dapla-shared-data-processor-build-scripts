@@ -53,6 +53,32 @@ class SchemaValidationTests extends munit.FunSuite:
     }
   }
 
+  /** Type checks the generated python code to catch errors ruff can't see, such
+    * as calls to attributes that don't exist.
+    */
+  test("Code generation for valid configurations passes pyright check.") {
+    // Third-party packages aren't installed in the test environment
+    Files.writeString(
+      Paths.get("pyrightconfig.json"),
+      """{"reportMissingImports": false}"""
+    )
+    val files = getFiles("schema-validation", "valid_data", ".yaml")
+
+    files.asScala.foreach { (path: Path) =>
+      val outputFileName =
+        path.getFileName.toString.stripSuffix(".yaml") ++ ".py"
+      Main.generateCode("test-project-prod", path.toString, Some(outputFileName))
+
+      val stdoutBuffer = ListBuffer[String]()
+      val logger = ProcessLogger(out => stdoutBuffer += out)
+      val exitCode = Seq("pyright", outputFileName).!(logger)
+      assert(
+        exitCode == 0,
+        s"Failed to type check python code in $outputFileName\n\n${stdoutBuffer.mkString("\n")}".red
+      )
+    }
+  }
+
   test("Generated code doesn't include any calls to 'sys.exit'") {
     val files = getFiles("schema-validation", "valid_data", ".yaml")
 

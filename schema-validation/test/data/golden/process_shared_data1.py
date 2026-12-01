@@ -107,7 +107,7 @@ def main(file_path):
         .from_polars(df)
         .with_metadata(datadoc)
         .on_fields("fnr")
-        .with_stable_id(custom_key="papis-common-key-1", sid_snapshot_date=str(datetime.now().date()), on_map_failure="RETURN_NULL")
+        .with_stable_id(custom_key="papis-common-key-1", sid_snapshot_date=str(datetime.datetime.now().astimezone().date()), on_map_failure="RETURN_NULL")
         .on_fields("snr")
         .with_papis_compatible_encryption(custom_key="papis-common-key-1")
         .on_fields("fornavn","etternavn")
