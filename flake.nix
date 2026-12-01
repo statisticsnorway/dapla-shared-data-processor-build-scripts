@@ -22,6 +22,7 @@
             python314
             python314Packages.flake8
             ruff
+            pyright
             uv
             yaml-language-server
             scala-cli

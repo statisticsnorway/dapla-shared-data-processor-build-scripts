@@ -254,7 +254,7 @@ def genTaskBlock(task: PseudoTask): String =
         .map { date =>
           s"\"${SimpleDateFormat("yyyy-MM-dd").format(date)}\""
         }
-        .getOrElse("str(datetime.now().date())")
+        .getOrElse("str(datetime.datetime.now().astimezone().date())")
       val mapStrat: Json = sidOnMapFailure
         .map(_.asJson)
         .getOrElse(SidMapFailureStrategy.ReturnNull.asJson)
